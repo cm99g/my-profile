@@ -1,185 +1,34 @@
-<!DOCTYPE html>
-<html lang="zh-Hant">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>NETLAB — 未來網路技術實驗室</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;800&family=Noto+Serif+TC:wght@400;600&display=swap" rel="stylesheet" />
-  <style>
-    :root {
-      --ink: #102329;
-      --paper: #f4f0e8;
-      --muted: #6f7775;
-      --line: rgba(16, 35, 41, 0.18);
-      --lime: #c9f25a;
-      --coral: #ff765f;
-      --blue: #88b7ff;
-      --violet: #c9a7ff;
-      --amber: #ffc766;
-    }
-    * { box-sizing: border-box; }
-    html { scroll-behavior: smooth; }
-    body { margin: 0; background: var(--paper); color: var(--ink); font-family: Arial, "Noto Sans TC", sans-serif; }
-    button, a { font: inherit; }
-    button { border: 0; cursor: pointer; }
-    a { color: inherit; text-decoration: none; }
-    .site-shell { overflow: hidden; }
-
-    /* Topbar */
-    .topbar { height: 76px; padding: 0 5vw; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 20; background: rgba(244, 240, 232, 0.92); backdrop-filter: blur(14px); }
-    .brand { display: flex; align-items: center; gap: 9px; font-size: 14px; font-weight: 800; letter-spacing: 0.08em; white-space: nowrap; }
-    .brand small { align-self: flex-end; margin: 0 0 1px 4px; color: var(--muted); font: 9px/1 monospace; letter-spacing: 0.14em; }
-    .brand-node { width: 26px; height: 26px; display: grid; place-items: center; color: var(--ink); background: var(--lime); border-radius: 50%; font-size: 12px; }
-    .nav-links { display: flex; gap: 32px; font-size: 12px; color: #43504e; }
-    .nav-links a:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 5px; }
-    .nav-cta { display: flex; align-items: center; gap: 8px; padding: 10px 15px; background: var(--ink); color: var(--paper); font-size: 12px; border-radius: 2px; }
-
-    /* Hero */
-    .section-pad { padding-left: 8vw; padding-right: 8vw; }
-    .hero { min-height: calc(100vh - 76px); padding-top: 10vh; padding-bottom: 4vh; display: grid; grid-template-columns: 1.05fr 0.95fr; position: relative; align-items: center; }
-    .hero-gridline { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(90deg, transparent 49.95%, rgba(16, 35, 41, 0.06) 50%, transparent 50.05%), linear-gradient(0deg, transparent 49.95%, rgba(16, 35, 41, 0.045) 50%, transparent 50.05%); background-size: 100% 100%, 100% 34%; }
-    .hero-copy { position: relative; z-index: 1; max-width: 620px; }
-    .eyebrow, .section-kicker { font: 11px monospace; letter-spacing: 0.14em; text-transform: uppercase; color: #6a7470; }
-    .live-dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--lime); margin-right: 8px; box-shadow: 0 0 0 5px rgba(201, 242, 90, 0.18); }
-    h1 { font-size: clamp(60px, 8.2vw, 128px); line-height: 0.9; letter-spacing: -0.085em; margin: 29px 0 36px; font-weight: 800; }
-    h1 em { font-family: Georgia, "Noto Serif TC", serif; font-weight: 400; letter-spacing: -0.1em; font-style: italic; }
-    .hero-lede { max-width: 370px; font-size: 16px; line-height: 1.8; color: #56615e; margin: 0 0 32px; }
-    .hero-actions { display: flex; align-items: center; gap: 24px; }
-    .button-primary { display: inline-flex; align-items: center; gap: 17px; background: var(--ink); color: var(--paper); padding: 15px 18px; font-size: 13px; font-weight: bold; transition: transform 0.2s, background 0.2s; }
-    .button-primary:hover { background: #27454c; transform: translateY(-2px); }
-    .button-text { display: flex; align-items: center; gap: 8px; background: transparent; color: var(--ink); font-size: 12px; border-bottom: 1px solid var(--ink); padding: 5px 0; }
-    .hero-signal { height: min(45vw, 570px); min-height: 380px; position: relative; display: grid; place-items: center; }
-    .signal-orbit { position: absolute; border: 1px solid rgba(16, 35, 41, 0.27); border-radius: 50%; transform: rotate(-27deg); }
-    .orbit-one { width: 75%; height: 35%; }
-    .orbit-two { width: 87%; height: 47%; transform: rotate(38deg); }
-    .orbit-three { width: 62%; height: 65%; transform: rotate(84deg); border-style: dashed; }
-    .signal-core { width: 175px; height: 175px; border-radius: 50%; background: var(--lime); display: flex; align-items: center; justify-content: center; gap: 10px; flex-direction: column; position: relative; z-index: 1; box-shadow: 0 0 0 18px rgba(201, 242, 90, 0.13); font-weight: bold; }
-    .signal-core span { font: 10px/1.25 monospace; letter-spacing: 0.08em; text-align: center; }
-    .signal-label { position: absolute; font: 10px monospace; letter-spacing: 0.09em; color: #596562; background: var(--paper); padding: 5px 8px; }
-    .label-a { top: 16%; left: 9%; }
-    .label-b { top: 23%; right: 5%; }
-    .label-c { bottom: 20%; left: 17%; }
-    .hero-footer { grid-column: 1/-1; align-self: end; display: flex; align-items: center; gap: 18px; margin-top: 3vh; color: #66716e; font: 10px monospace; letter-spacing: 0.14em; }
-    .hero-rule { height: 1px; background: var(--line); flex: 1; }
-
-    /* Thesis Band */
-    .thesis-band { background: var(--ink); color: var(--paper); padding-top: 9vh; padding-bottom: 10vh; display: grid; grid-template-columns: 1fr 3fr; gap: 3vw; }
-    .thesis-band .section-kicker { color: #a0b1aa; }
-    .thesis-copy { display: flex; align-items: end; justify-content: space-between; gap: 5vw; }
-    .thesis-copy p { font-size: clamp(28px, 4vw, 57px); line-height: 1.12; letter-spacing: -0.055em; max-width: 780px; margin: 0; }
-    .thesis-copy strong { color: var(--lime); font-weight: 500; }
-    .thesis-note { color: #96a5a1; font: 10px/1.5 monospace; letter-spacing: 0.08em; white-space: nowrap; }
-
-    /* Sections */
-    .timeline-section, .tech-section, .observation-section { padding-top: 12vh; padding-bottom: 13vh; }
-    .section-heading { display: flex; justify-content: space-between; align-items: end; gap: 60px; margin-bottom: 70px; }
-    .section-heading h2, .path-intro h2 { font-size: clamp(43px, 5.4vw, 78px); line-height: 0.95; letter-spacing: -0.075em; margin: 25px 0 0; }
-    h2 span { color: #7a8581; }
-    .section-heading > p { max-width: 300px; line-height: 1.75; font-size: 14px; color: #65716d; margin: 0 0 5px; }
-
-    /* Timeline */
-    .timeline-track { display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid var(--line); margin-bottom: 60px; }
-    .era { background: transparent; text-align: left; padding: 24px 20px 20px 0; position: relative; color: var(--ink); }
-    .era:not(:last-child) { border-right: 1px solid var(--line); padding-right: 25px; margin-right: 25px; }
-    .era-dot { display: block; width: 12px; height: 12px; border-radius: 50%; background: #b9c3bc; margin-top: -30px; margin-bottom: 22px; border: 3px solid var(--paper); box-shadow: 0 0 0 1px #9da9a2; transition: all 0.2s; }
-    .era.active .era-dot { background: var(--lime); box-shadow: 0 0 0 1px var(--ink), 0 0 0 6px rgba(201, 242, 90, 0.25); }
-    .era-year { font: 12px monospace; color: #68736f; display: block; margin-bottom: 18px; }
-    .era-title { display: block; font-size: 20px; font-weight: bold; letter-spacing: -0.04em; margin-bottom: 10px; }
-    .era-text { display: block; font-size: 13px; line-height: 1.65; color: #69736f; min-height: 44px; }
-    .era-status { display: flex; align-items: center; gap: 7px; margin-top: 24px; font: 10px monospace; color: #6f7c77; }
-    .timeline-detail { display: grid; grid-template-columns: 90px 1fr 180px; gap: 32px; background: #eae5da; padding: 35px 40px; align-items: center; }
-    .detail-index { font: 44px monospace; color: #9ba79f; }
-    .timeline-detail .eyebrow { font-size: 10px; }
-    .timeline-detail h3 { font-size: 25px; margin: 8px 0; letter-spacing: -0.05em; }
-    .timeline-detail p { color: #64706b; margin: 0; line-height: 1.7; font-size: 14px; max-width: 620px; }
-    .detail-stat { border-left: 1px solid var(--line); padding-left: 25px; }
-    .detail-stat span, .detail-stat strong { display: block; }
-    .detail-stat span { font: 10px monospace; color: #78847f; margin-bottom: 9px; }
-    .detail-stat strong { font-size: 27px; letter-spacing: -0.04em; }
-
-    /* Tech Grid */
-    .tech-section { background: #e8e3d8; }
-    .tech-heading { margin-bottom: 45px; }
-    .filter-row { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
-    .filter-row button { background: transparent; border: 1px solid #bdc2bb; color: #69736e; padding: 9px 13px; font-size: 11px; transition: all 0.2s; }
-    .filter-row button.active, .filter-row button:hover { background: var(--ink); color: var(--paper); border-color: var(--ink); }
-    .tech-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 17px; }
-    .tech-card { min-height: 370px; background: var(--paper); padding: 24px; display: flex; flex-direction: column; position: relative; overflow: hidden; transition: transform 0.25s; }
-    .tech-card:hover { transform: translateY(-5px); }
-    .tech-card.lime { border-top: 5px solid var(--lime); }
-    .tech-card.coral { border-top: 5px solid var(--coral); }
-    .tech-card.blue { border-top: 5px solid var(--blue); }
-    .tech-card.violet { border-top: 5px solid var(--violet); }
-    .tech-card.amber { border-top: 5px solid var(--amber); }
-    .tech-card.ink { border-top: 5px solid var(--ink); }
-    .card-top { display: flex; align-items: center; gap: 13px; color: #84908a; }
-    .card-number { font: 11px monospace; }
-    .card-kicker { font: 10px monospace; letter-spacing: 0.1em; }
-    .card-arrow { margin-left: auto; color: #87918c; }
-    .card-label { font: 12px monospace; letter-spacing: 0.14em; margin-top: 44px; }
-    .tech-card h3 { font-size: 25px; line-height: 1.1; letter-spacing: -0.06em; margin: 11px 0 14px; max-width: 270px; }
-    .tech-card p { margin: 0; color: #65716c; font-size: 13px; line-height: 1.7; max-width: 290px; }
-    .card-bottom { margin-top: auto; padding-top: 26px; border-top: 1px solid var(--line); display: flex; justify-content: space-between; align-items: end; }
-    .card-bottom strong, .card-bottom span { display: block; }
-    .card-bottom strong { font-size: 29px; letter-spacing: -0.06em; }
-    .card-bottom div span { font: 10px monospace; color: #7c8681; margin-top: 4px; }
-    .status-pill { font: 10px monospace; padding: 6px 8px; background: #e7e3da; color: #68716e; }
-
-    /* Observations */
-    .observation-section { background: var(--paper); }
-    .observation-list { border-top: 1px solid var(--line); }
-    .observation-row { display: grid; grid-template-columns: 80px 60px 1fr 40px; gap: 25px; align-items: center; padding: 32px 0; border-bottom: 1px solid var(--line); }
-    .obs-number { font: 13px monospace; color: #89938d; }
-    .obs-icon { color: var(--coral); font-size: 20px; }
-    .obs-main > span { font: 10px monospace; letter-spacing: 0.13em; color: #78837e; }
-    .obs-main h3 { font-size: 27px; letter-spacing: -0.055em; margin: 8px 0 7px; }
-    .obs-main p { color: #69736e; font-size: 14px; line-height: 1.65; margin: 0; max-width: 660px; }
-    .obs-arrow { justify-self: end; }
-
-    /* Deep Dive */
-    .deepdive-section { background: var(--ink); color: var(--paper); padding-top: 12vh; padding-bottom: 13vh; }
-    .deepdive-section .section-kicker { color: #9caca5; }
-    .deepdive-section .section-heading > p { color: #aab8b1; }
-    .deepdive-section h2 span { color: var(--lime); }
-    .deepdive-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
-    .deepdive-card { min-height: 390px; padding: 32px; position: relative; overflow: hidden; }
-    .deepdive-card.fiveg { background: #273f43; }
-    .deepdive-card.sixg { background: #5e596b; }
-    .deepdive-card::after { content: ""; position: absolute; width: 220px; height: 220px; border: 1px solid rgba(244, 240, 232, 0.25); border-radius: 50%; right: -75px; bottom: -100px; box-shadow: 0 0 0 22px rgba(244, 240, 232, 0.06), 0 0 0 44px rgba(244, 240, 232, 0.04); }
-    .deepdive-label { font: 11px monospace; letter-spacing: 0.12em; color: var(--lime); }
-    .sixg .deepdive-label { color: #f0d4ff; }
-    .deepdive-card h3 { max-width: 450px; font-size: 33px; line-height: 1.08; letter-spacing: -0.065em; margin: 55px 0 18px; }
-    .deepdive-card > p { max-width: 520px; color: #c2d0c9; font-size: 14px; line-height: 1.8; margin: 0; }
-    .sixg > p { color: #e0d9e4; }
-    .point-list { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 35px; position: relative; z-index: 1; }
-    .point-list > span { border: 1px solid rgba(244, 240, 232, 0.25); padding: 8px 10px; color: #d0dbd5; font: 10px monospace; }
-    .point-dot { display: inline-block; width: 6px; height: 6px; background: var(--lime); border-radius: 50%; margin-right: 7px; }
-    .sixg .point-dot { background: #f0d4ff; }
-
-    /* Simulator */
-    .simulator-section { background: #dfe9df; padding-top: 12vh; padding-bottom: 13vh; }
-    .simulator-section .section-heading { margin-bottom: 48px; }
-    .simulator { display: grid; grid-template-columns: 250px 1fr; min-height: 560px; background: var(--paper); border: 1px solid rgba(16, 35, 41, 0.15); }
-    .scenario-tabs { padding: 28px 0; background: #ece9df; border-right: 1px solid var(--line); }
-    .scenario-tabs-label { padding: 0 24px 20px; color: #7b8580; font: 10px monospace; letter-spacing: 0.12em; }
-    .scenario-tabs button { width: 100%; background: transparent; display: flex; align-items: center; gap: 12px; padding: 19px 24px; text-align: left; color: #64706b; font-size: 13px; border-left: 3px solid transparent; transition: all 0.2s; }
-    .scenario-tabs button span { color: #a0aaa4; font: 11px monospace; }
-    .scenario-tabs button .tab-arrow { margin-left: auto; opacity: 0; }
-    .scenario-tabs button:hover, .scenario-tabs button.active { background: var(--paper); color: var(--ink); border-left-color: var(--lime); }
-    .scenario-tabs button.active .tab-arrow { opacity: 1; }
-    .scenario-stage { padding: 30px 44px 38px; position: relative; overflow: hidden; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: auto 1fr; column-gap: 40px; }
-    .scenario-stage::before { content: ""; position: absolute; inset: 0; background-image: linear-gradient(rgba(16, 35, 41, 0.06) 1px, transparent 1px), linear-gradient(90deg, rgba(16, 35, 41, 0.06) 1px, transparent 1px); background-size: 42px 42px; mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.6), transparent 85%); }
-    .scenario-stage.lime { --sim-accent: var(--lime); }
-    .scenario-stage.coral { --sim-accent: var(--coral); }
-    .scenario-stage.blue { --sim-accent: var(--blue); }
-    .scenario-stage.violet { --sim-accent: var(--violet); }
-    .stage-top { grid-column: 1/-1; display: flex; justify-content: space-between; color: #74817b; font: 10px monospace; letter-spacing: 0.1em; position: relative; z-index: 1; }
-    .stage-live { display: flex; align-items: center; gap: 7px; }
-    .stage-live .live-dot { background: var(--sim-accent); }
-    .stage-visual { position: relative; min-height: 365px; display: grid; place-items: center; }
-    .stage-ring { position: absolute; border: 1px solid rgba(16, 35, 41, 0.22); border-radius: 50%; }
-    .ring-a { width: 220px; height: 220px; transform: rotate(28deg) scaleY(0.5); }
-    .ring-b { width: 290px; height: 290px; transform: rotate(-35deg) scaleY(0.43); border-style: dashed; }
-    .stage-core { width: 126px; height: 126px; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 7px; background: var(--sim-accent); position: relative; z-index: 1; box-shadow: 0
+<!doctype html>
+<html lang="zh-Hant-TW">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>線上研究所｜新通訊時代技術演進</title>
+    <meta
+      name="description"
+      content="線上研究所｜新通訊時代技術演進：從 5G 到 6G，理解連線如何改變城市、產業與日常生活。"
+    />
+    <meta property="og:title" content="線上研究所｜新通訊時代技術演進" />
+    <meta
+      property="og:description"
+      content="線上研究所｜新通訊時代技術演進：從 5G 到 6G，理解連線如何改變城市、產業與日常生活。"
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="線上研究所｜新通訊時代技術演進" />
+    <meta
+      name="twitter:description"
+      content="線上研究所｜新通訊時代技術演進：從 5G 到 6G，理解連線如何改變城市、產業與日常生活。"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Noto+Sans+TC:wght@400;500;700;800&family=Noto+Serif+TC:wght@400;600&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
